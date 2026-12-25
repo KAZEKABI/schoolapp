@@ -1462,8 +1462,6 @@ class StudentTermReportView(StudentReportAccessMixin, TemplateView):
         results = list(
             result_queryset.select_related('subject', 'exam__classroom').order_by('subject__name', 'paper_number')
         )
-        total_marks = sum((result.marks_obtained for result in results), Decimal('0'))
-        max_marks = sum((result.max_marks for result in results), Decimal('0'))
         subject_reports_by_id = {}
         for result in results:
             result.paper_count = 1 if result.exam.classroom.name in {'S1', 'S2'} else result.subject.paper_count
@@ -1473,14 +1471,14 @@ class StudentTermReportView(StudentReportAccessMixin, TemplateView):
                 'papers': [],
                 'marks_obtained': Decimal('0'),
                 'max_marks': Decimal('0'),
+                'mid_term_marks': Decimal('0'),
+                'mid_term_max_marks': Decimal('0'),
+                'end_term_marks': Decimal('0'),
+                'end_term_max_marks': Decimal('0'),
             })
             subject_report['papers'].append(result)
             subject_report['marks_obtained'] += result.marks_obtained
             subject_report['max_marks'] += result.max_marks
-            subject_report.setdefault('mid_term_marks', Decimal('0'))
-            subject_report.setdefault('mid_term_max_marks', Decimal('0'))
-            subject_report.setdefault('end_term_marks', Decimal('0'))
-            subject_report.setdefault('end_term_max_marks', Decimal('0'))
             if result.exam.exam_type == Exam.ExamType.MID_TERM:
                 subject_report['mid_term_marks'] += result.marks_obtained
                 subject_report['mid_term_max_marks'] += result.max_marks
@@ -1488,8 +1486,9 @@ class StudentTermReportView(StudentReportAccessMixin, TemplateView):
                 subject_report['end_term_marks'] += result.marks_obtained
                 subject_report['end_term_max_marks'] += result.max_marks
         subject_reports = []
+        total_marks = Decimal('0')
+        max_marks = Decimal('0')
         for subject_report in subject_reports_by_id.values():
-            percentage = subject_report['marks_obtained'] * Decimal('100') / subject_report['max_marks']
             mid_term_percentage = (
                 subject_report['mid_term_marks'] * Decimal('100') / subject_report['mid_term_max_marks']
                 if subject_report['mid_term_max_marks'] else None
@@ -1498,12 +1497,25 @@ class StudentTermReportView(StudentReportAccessMixin, TemplateView):
                 subject_report['end_term_marks'] * Decimal('100') / subject_report['end_term_max_marks']
                 if subject_report['end_term_max_marks'] else None
             )
+            exam_totals = [
+                (subject_report['mid_term_marks'], subject_report['mid_term_max_marks']),
+                (subject_report['end_term_marks'], subject_report['end_term_max_marks']),
+            ]
+            exam_totals = [(marks, maximum) for marks, maximum in exam_totals if maximum]
+            subject_report['total_marks'] = (
+                sum((marks for marks, _ in exam_totals), Decimal('0')) / Decimal(len(exam_totals))
+            )
+            subject_report['total_max_marks'] = (
+                sum((maximum for _, maximum in exam_totals), Decimal('0')) / Decimal(len(exam_totals))
+            )
+            percentage = subject_report['total_marks'] * Decimal('100') / subject_report['total_max_marks']
             subject_report['percentage'] = percentage
-            subject_report['total_marks'] = subject_report['marks_obtained']
             subject_report['credits'] = grade_for_percentage(percentage)
             subject_report['points'] = integer_grade_for_percentage(percentage)
             subject_report['mid_term_percentage'] = mid_term_percentage
             subject_report['end_term_percentage'] = end_term_percentage
+            total_marks += subject_report['total_marks']
+            max_marks += subject_report['total_max_marks']
             subject_reports.append(subject_report)
         total_points = sum((subject_report['points'] for subject_report in subject_reports), 0)
         overall_percentage = total_marks * Decimal('100') / max_marks if max_marks else None
