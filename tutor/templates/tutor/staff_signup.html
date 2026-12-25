@@ -1,0 +1,43 @@
+{% extends "tutor/base.html" %}
+{% load static %}
+
+{% block title %}Staff sign up | St Henry Secondary School Ganggu{% endblock %}
+
+{% block page_css %}
+    <link href="{% static 'tutor/css/staff.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+    <section class="staff-page" aria-labelledby="staff-signup-title">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-9 col-lg-7 col-xl-6">
+                    <div class="staff-welcome mb-4">
+                        <span class="staff-welcome__mark" aria-hidden="true">S</span>
+                        <p class="eyebrow mb-2">Staff workspace</p>
+                        <h1 id="staff-signup-title">Create your account.</h1>
+                        <p>Teaching staff can select their name from the staff list to request access to the staff portal.</p>
+                    </div>
+                    <div class="card staff-panel border-0 shadow-sm">
+                        <div class="card-body p-4 p-md-5">
+                            {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+                            <form method="post" novalidate>
+                                {% csrf_token %}
+                                {% for field in form %}
+                                    <div class="mb-3">
+                                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                        {{ field }}
+                                        {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                {% endfor %}
+                                <button class="btn btn-success w-100 mt-2" type="submit">Create staff account</button>
+                            </form>
+                            <p class="small text-secondary mt-4 mb-0">Already registered? <a href="{% url 'staff_login' %}">Sign in to the staff portal</a></p>
+                            <p class="small text-secondary mt-2 mb-0">Your account uses the email saved on your staff profile. You will be signed in automatically after sign-up.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

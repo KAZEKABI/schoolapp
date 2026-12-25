@@ -1,0 +1,70 @@
+{% extends "tutor/base.html" %}
+{% load static %}
+
+{% block title %}Learning | St Henry Secondary School Ganggu{% endblock %}
+
+{% block page_css %}
+    <link href="{% static 'tutor/css/learning.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+    <section class="learning-hero" aria-labelledby="learning-title">
+        <div class="container">
+            <p class="eyebrow">Learning in action</p>
+            <h1 id="learning-title">Questions become ideas. Ideas become projects.</h1>
+            <p>Across secondary school, students explore, discuss and make things together, connecting classroom knowledge to the world around them.</p>
+        </div>
+    </section>
+
+    <section class="learning-showcase" aria-labelledby="showcase-title">
+        <div class="container">
+            <div class="showcase-heading">
+                <p class="eyebrow eyebrow-dark">Beyond the textbook</p>
+                <h2 id="showcase-title">See learning take shape</h2>
+            </div>
+            <div class="row row-cols-1 row-cols-lg-2 g-4">
+                <div class="col"><article class="card project-card h-100 shadow-sm">
+                    <img class="card-img-top" src="{% static 'tutor/images/laboratory.jpg' %}" alt="Secondary students carrying out a science experiment with their teacher" loading="lazy">
+                    <div class="card-body project-card__copy"><p class="project-category"><span class="badge rounded-pill text-bg-success">Sciences</span></p><h3 class="card-title">Observe, test, discover</h3><p class="card-text">Laboratory work turns scientific questions into careful experiments, observations and evidence-based conclusions.</p></div>
+                </article></div>
+                <div class="col"><article class="card project-card h-100 shadow-sm">
+                    <img class="card-img-top" src="{% static 'tutor/images/debate.jpg' %}" alt="Students sharing ideas during a classroom debate" loading="lazy">
+                    <div class="card-body project-card__copy"><p class="project-category"><span class="badge rounded-pill text-bg-success">Humanities</span></p><h3 class="card-title">Listen closely. Make a case.</h3><p class="card-text">Discussion and debate help students examine perspectives, support their ideas and listen with curiosity.</p></div>
+                </article></div>
+                <div class="col"><article class="card project-card h-100 shadow-sm">
+                    <img class="card-img-top" src="{% static 'tutor/images/arts-studio.jpg' %}" alt="Students exploring creative work in an arts classroom" loading="lazy">
+                    <div class="card-body project-card__copy"><p class="project-category"><span class="badge rounded-pill text-bg-success">Arts</span></p><h3 class="card-title">Make room for imagination</h3><p class="card-text">Creative projects give students space to experiment with materials, express ideas and learn through making.</p></div>
+                </article></div>
+                <div class="col"><article class="card project-card h-100 shadow-sm">
+                    <img class="card-img-top" src="{% static 'tutor/images/projects.jpg' %}" alt="Students collaborating on a school project" loading="lazy">
+                    <div class="card-body project-card__copy"><p class="project-category"><span class="badge rounded-pill text-bg-success">Interdisciplinary projects</span></p><h3 class="card-title">Build something together</h3><p class="card-text">Team projects bring research, problem-solving and practical skills together around a shared goal.</p></div>
+                </article></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="intro-section" aria-labelledby="teachers-title">
+        <div class="container">
+            <p class="eyebrow eyebrow-dark">Our team</p>
+            <h2 id="teachers-title">Meet our teachers</h2>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mt-2">
+                {% for teacher in teachers %}
+                    <div class="col">
+                        <article class="card h-100 shadow-sm border-0"><div class="card-body">
+                            <span class="badge rounded-pill text-bg-success mb-3">Teacher</span>
+                            <h3 class="h5 card-title">{{ teacher.full_name }}</h3>
+                            <p class="card-text text-secondary mb-2"><strong>Subjects</strong></p>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for subject in teacher.subjects.all %}
+                                    <span class="badge text-bg-light border">{{ subject.name }} · {{ subject.get_level_display }}</span>
+                                {% empty %}<span class="text-secondary">No subjects assigned yet.</span>{% endfor %}
+                            </div>
+                        </div></article>
+                    </div>
+                {% empty %}
+                    <div class="col-12"><p class="intro-copy">Teacher profiles will appear here.</p></div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+{% endblock %}

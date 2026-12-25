@@ -1,0 +1,142 @@
+{% extends "tutor/base.html" %}
+{% load static %}
+
+{% block title %}Events | St Henry Secondary School Ganggu{% endblock %}
+
+{% block page_css %}
+    <link href="{% static 'tutor/css/events.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+    <section class="events-intro" aria-labelledby="events-title">
+        <div class="container events-intro__content">
+            <p class="eyebrow">School calendar</p>
+            <h1 id="events-title">Moments that bring our school together.</h1>
+            <p>Visit, celebrate and learn alongside our school community throughout the year.</p>
+            <a class="btn btn-outline-success" href="#calendar">See this term’s calendars <span aria-hidden="true">↓</span></a>
+        </div>
+    </section>
+
+    <section class="events-calendar" id="calendar" aria-labelledby="events-calendar-title">
+        <div class="container">
+            <div class="calendar-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
+                <div>
+                    <span class="badge rounded-pill text-bg-success mb-2">Current term</span>
+                    <h2 id="events-calendar-title">{{ calendar_term }}</h2>
+                </div>
+                <p class="calendar-legend mb-2"><span class="calendar-legend__today" aria-hidden="true"></span>Today <span class="calendar-legend__event" aria-hidden="true"></span>Event</p>
+            </div>
+            <div class="month-calendar-grid row row-cols-1 row-cols-lg-2 g-4">
+                {% for month in calendar_months %}
+                    <div class="col">
+                        <section class="month-calendar-wrap card h-100 border-0 shadow-sm" id="calendar-month-{{ month.id }}" aria-labelledby="month-title-{{ month.id }}">
+                            <div class="month-calendar-accent" aria-hidden="true"></div>
+                            <div class="month-calendar-title" id="month-title-{{ month.id }}">
+                                {% if month.previous_id %}<a href="#calendar-month-{{ month.previous_id }}" aria-label="Previous month">‹</a>{% else %}<span aria-hidden="true">‹</span>{% endif %}
+                                <h3>{{ month.label }}</h3>
+                                {% if month.next_id %}<a href="#calendar-month-{{ month.next_id }}" aria-label="Next month">›</a>{% else %}<span aria-hidden="true">›</span>{% endif %}
+                            </div>
+                            <table class="month-calendar table align-middle mb-0" aria-label="Calendar for {{ month.label }}">
+                                <thead>
+                                    <tr>{% for weekday in calendar_weekdays %}<th scope="col">{{ weekday }}</th>{% endfor %}</tr>
+                                </thead>
+                                <tbody>
+                                    {% for week in month.weeks %}
+                                        <tr>
+                                            {% for day in week %}
+                                                <td class="{% if not day.date %}is-empty{% endif %}{% if not day.is_in_term %}is-outside-term{% endif %}{% if day.is_today %} is-today{% endif %}{% if day.events %} has-events{% endif %}"{% if day.date %} aria-label="{{ day.date|date:'l, j F Y' }}"{% else %} aria-hidden="true"{% endif %}>
+                                                    {% if day.date %}
+                                                        {% if day.events %}
+                                                            <button class="calendar-day-number calendar-day-trigger" type="button" data-bs-toggle="collapse" data-bs-target="#calendar-events-{{ day.date|date:'Ymd' }}" aria-expanded="false" aria-controls="calendar-events-{{ day.date|date:'Ymd' }}">
+                                                                {{ day.date|date:'j' }}<span class="visually-hidden">, show {{ day.events|length }} event{{ day.events|length|pluralize }}</span>
+                                                            </button>
+                                                        {% else %}
+                                                            <time class="calendar-day-number" datetime="{{ day.date|date:'Y-m-d' }}">{{ day.date|date:'j' }}</time>
+                                                        {% endif %}
+                                                    {% endif %}
+                                                </td>
+                                            {% endfor %}
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                            <div id="calendar-event-panels-{{ month.id }}">
+                                {% for week in month.weeks %}
+                                    {% for day in week %}
+                                        {% if day.events %}
+                                            <section class="collapse calendar-event-panel" id="calendar-events-{{ day.date|date:'Ymd' }}" data-bs-parent="#calendar-event-panels-{{ month.id }}" aria-label="Events on {{ day.date|date:'l, j F Y' }}">
+                                                <div class="card-body">
+                                                    <h4 class="h5 mb-3">{{ day.date|date:'l, j F Y' }}</h4>
+                                                    <div class="row g-3">
+                                                        {% for event in day.events %}
+                                                            <div class="col-12">
+                                                                <article class="card h-100 border-0 bg-light">
+                                                                    <div class="card-body">
+                                                                        <span class="badge rounded-pill text-bg-success mb-2">{{ event.get_event_type_display }}</span>
+                                                                        <h5 class="h6 card-title">{{ event.title }}</h5>
+                                                                        {% if event.description %}<p class="card-text text-secondary">{{ event.description }}</p>{% endif %}
+                                                                        {% if event.venue %}<p class="small text-secondary mb-3">{{ event.venue }}</p>{% endif %}
+                                                                        <a class="btn btn-sm btn-outline-success" href="#event-{{ event.pk }}">Event details <span aria-hidden="true">↓</span></a>
+                                                                    </div>
+                                                                </article>
+                                                            </div>
+                                                        {% endfor %}
+                                                    </div>
+                                                </div>
+                                            </section>
+                                        {% endif %}
+                                    {% endfor %}
+                                {% endfor %}
+                            </div>
+                        </section>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="upcoming-events" id="upcoming-events" aria-labelledby="upcoming-events-title">
+        <div class="container">
+            <div class="events-section-heading events-section-heading--row">
+                <div>
+                    <p class="eyebrow eyebrow-dark">Mark your calendar</p>
+                    <h2 id="upcoming-events-title">Upcoming events</h2>
+                </div>
+                <p>Dates and event details are shared here as they are scheduled.</p>
+            </div>
+
+            {% if upcoming_events %}
+                <div class="upcoming-event-list">
+                    {% for upcoming in upcoming_events %}
+                        <article class="upcoming-event card shadow-sm border-0 mb-4" id="event-{{ upcoming.event.pk }}">
+                            <div class="upcoming-event__image">
+                                <img src="{% static upcoming.visual.image %}" alt="{{ upcoming.visual.alt }}" loading="lazy">
+                                <a class="event-photo-credit" href="{{ upcoming.visual.source }}" target="_blank" rel="noopener noreferrer">{{ upcoming.visual.credit }}</a>
+                            </div>
+                            <div class="upcoming-event__date" aria-label="Starts {{ upcoming.event.start_date|date:'F j, Y' }}">
+                                <span>{{ upcoming.event.start_date|date:'M' }}</span>
+                                <strong>{{ upcoming.event.start_date|date:'j' }}</strong>
+                                <span>{{ upcoming.event.start_date|date:'Y' }}</span>
+                            </div>
+                            <div class="upcoming-event__details">
+                                <p class="eyebrow eyebrow-dark">{{ upcoming.event.event_type }}</p>
+                                <h3>{{ upcoming.event.title }}</h3>
+                                <p>
+                                    <time datetime="{{ upcoming.event.start_date|date:'Y-m-d' }}">{{ upcoming.event.start_date|date:'l, j F Y' }}</time>
+                                    {% if upcoming.event.end_date and upcoming.event.end_date != upcoming.event.start_date %}
+                                        <span>to</span>
+                                        <time datetime="{{ upcoming.event.end_date|date:'Y-m-d' }}">{{ upcoming.event.end_date|date:'l, j F Y' }}</time>
+                                    {% endif %}
+                                </p>
+                                {% if upcoming.event.description %}<p>{{ upcoming.event.description }}</p>{% endif %}
+                                {% if upcoming.event.venue %}<p>{{ upcoming.event.venue }}</p>{% endif %}
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="upcoming-events__empty">No upcoming events have been announced yet.</p>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

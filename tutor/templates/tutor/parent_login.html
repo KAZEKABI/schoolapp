@@ -1,0 +1,50 @@
+{% extends "tutor/base.html" %}
+{% load static %}
+
+{% block title %}Parents portal sign in | St Henry Secondary School Ganggu{% endblock %}
+
+{% block page_css %}
+    <link href="{% static 'tutor/css/parents.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+    <section class="parent-page" aria-labelledby="parent-login-title">
+        <div class="container">
+            <div class="row justify-content-center align-items-center g-4">
+                <div class="col-lg-5">
+                    <div class="parent-welcome">
+                        <span class="parent-welcome__mark" aria-hidden="true">S</span>
+                        <p class="eyebrow mb-2">Family access</p>
+                        <h1 id="parent-login-title">Your child’s progress, in one place.</h1>
+                        <p>Sign in to view term reports for the children connected to your parent or guardian record.</p>
+                    </div>
+                </div>
+                <div class="col-md-9 col-lg-5">
+                    <div class="card parent-panel border-0 shadow-sm">
+                        <div class="card-body p-4 p-md-5">
+                            <h2 class="h4 mb-1">Parents portal</h2>
+                            <p class="text-secondary mb-4">Use your school account credentials.</p>
+                            {% if form.errors %}
+                                <div class="alert alert-danger" role="alert">Those username and password details could not be verified.</div>
+                            {% endif %}
+                            <form method="post">
+                                {% csrf_token %}
+                                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+                                <div class="mb-3">
+                                    <label class="form-label" for="id_username">Username</label>
+                                    <input class="form-control" id="id_username" name="username" type="text" autocomplete="username" value="{{ form.username.value|default:'' }}" required autofocus>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="form-label" for="id_password">Password</label>
+                                    <input class="form-control" id="id_password" name="password" type="password" autocomplete="current-password" required>
+                                </div>
+                                <button class="btn btn-success w-100" type="submit">Sign in to parents portal</button>
+                            </form>
+                            <p class="small text-secondary mt-4 mb-0">The school administrator must create your account with the same email address as your guardian record.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

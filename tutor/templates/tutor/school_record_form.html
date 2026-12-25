@@ -1,0 +1,78 @@
+{% extends "tutor/base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} | St Henry Secondary School Ganggu{% endblock %}
+
+{% block page_css %}
+    <link href="{% static 'tutor/css/staff.css' %}" rel="stylesheet">
+{% endblock %}
+
+
+{% block content %}
+    <section class="staff-page staff-wizard-page" aria-labelledby="school-record-title">
+        <div class="container staff-wizard-shell">
+            <div class="staff-wizard-topline">
+                <a href="{% if list_url %}{{ list_url }}{% else %}{% url 'staff_portal' %}{% endif %}" class="staff-wizard-exit">← Back to records</a>
+                <span>{% if wizard_steps %}STUDENT REGISTRATION{% else %}SCHOOL MANAGEMENT{% endif %}</span>
+            </div>
+
+            {% if messages %}
+                <div class="mb-3" aria-live="polite">
+                    {% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }} mb-2" role="status">{{ message }}</div>{% endfor %}
+                </div>
+            {% endif %}
+
+            {% if wizard_steps %}
+                <nav class="staff-wizard-progress" aria-label="Student registration progress">
+                    <ol{% if total_steps == 2 %} class="is-two-step"{% endif %}>
+                        {% for wizard_step in wizard_steps %}
+                            <li class="{% if forloop.counter < step %}is-complete{% elif forloop.counter == step %}is-current{% else %}is-upcoming{% endif %}"{% if forloop.counter == step %} aria-current="step"{% endif %}>
+                                <span class="staff-wizard-progress__number">{% if forloop.counter < step %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+                                <span class="staff-wizard-progress__label">{{ wizard_step }}</span>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                </nav>
+            {% endif %}
+
+            <div class="staff-wizard-layout">
+                <aside class="staff-wizard-aside">
+                    <span class="staff-wizard-aside__mark" aria-hidden="true">S</span>
+                    <p class="eyebrow mb-2">St Henry Secondary School</p>
+                    <h2>Keep school records up to date.</h2>
+                    <p>{{ page_description }}</p>
+                    {% if parent_name %}<div class="staff-wizard-summary"><span>Parent or guardian: {{ parent_name }}</span></div>{% endif %}
+                </aside>
+
+                <div class="card staff-panel staff-wizard-card border-0 shadow-sm">
+                    <div class="card-body p-4 p-md-5">
+                        {% if wizard_steps %}<p class="staff-wizard-kicker">STEP {{ step }} <span>OF {{ total_steps }}</span></p>{% else %}<p class="staff-wizard-kicker">SCHOOL RECORD</p>{% endif %}
+                        <h1 id="school-record-title">{{ page_title }}</h1>
+                        <p class="staff-wizard-description">{{ page_description }}</p>
+                        {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+                        <form class="staff-wizard-form" method="post" novalidate>
+                            {% csrf_token %}
+                            {% for field in form %}
+                                <div class="staff-wizard-field">
+                                    {% if field.field.widget.input_type == 'checkbox' %}
+                                        <div class="form-check">{{ field }}<label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label></div>
+                                    {% else %}
+                                        <label class="staff-wizard-field__legend" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                        {{ field }}
+                                    {% endif %}
+                                    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                                    {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                </div>
+                            {% endfor %}
+                            <div class="staff-wizard-actions">
+                                {% if allow_add_another %}<button class="btn btn-outline-success" type="submit" name="add_another" value="1">Save and add another student</button>{% endif %}
+                                <a class="btn btn-outline-secondary" href="{% if list_url %}{{ list_url }}{% else %}{% url 'staff_portal' %}{% endif %}">Cancel</a>
+                                <button class="btn btn-success" type="submit">{{ submit_label }} <span aria-hidden="true">→</span></button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

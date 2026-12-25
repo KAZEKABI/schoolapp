@@ -1,0 +1,84 @@
+{% extends "tutor/base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} | School management{% endblock %}
+
+{% block page_css %}
+    <link href="{% static 'tutor/css/staff.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+    <section class="staff-page staff-wizard-page" aria-labelledby="academic-year-wizard-title">
+        <div class="container staff-wizard-shell">
+            <div class="staff-wizard-topline">
+                <a href="{{ back_url }}" class="staff-wizard-exit">{% if step == 1 %}Cancel{% else %}← Back{% endif %}</a>
+                <span>SCHOOL MANAGEMENT</span>
+            </div>
+
+            <nav class="staff-wizard-progress" aria-label="Academic year setup progress">
+                <ol class="is-extended">
+                    {% for wizard_step in wizard_steps %}
+                        <li class="{% if forloop.counter < step %}is-complete{% elif forloop.counter == step %}is-current{% else %}is-upcoming{% endif %}"{% if forloop.counter == step %} aria-current="step"{% endif %}>
+                            <span class="staff-wizard-progress__number">{% if forloop.counter < step %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+                            <span class="staff-wizard-progress__label">{{ wizard_step }}</span>
+                        </li>
+                    {% endfor %}
+                </ol>
+            </nav>
+
+            <div class="staff-wizard-layout">
+                <aside class="staff-wizard-aside">
+                    <span class="staff-wizard-aside__mark" aria-hidden="true">S</span>
+                    <p class="eyebrow mb-2">St Henry Secondary School</p>
+                    <h2>Plan the school year.</h2>
+                    <p>{{ page_description }}</p>
+                </aside>
+
+                <div class="card staff-panel staff-wizard-card border-0 shadow-sm">
+                    <div class="card-body p-4 p-md-5">
+                        <p class="staff-wizard-kicker">STEP {{ step }} <span>OF {{ total_steps }}</span></p>
+                        <h1 id="academic-year-wizard-title">{{ page_title }}</h1>
+                        <p class="staff-wizard-description">{{ page_description }}</p>
+                        {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+                        <form class="staff-wizard-form" method="post" novalidate>
+                            {% csrf_token %}
+                            <input type="hidden" name="step" value="{{ step }}">
+                            {% for field in form %}
+                                <div class="staff-wizard-field">
+                                    {% if field.field.widget.input_type == 'checkbox' %}
+                                        <div class="form-check">{{ field }}<label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label></div>
+                                    {% else %}
+                                        <label class="staff-wizard-field__legend" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                        {{ field }}
+                                    {% endif %}
+                                    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                                    {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                </div>
+                            {% endfor %}
+                            <div class="staff-wizard-actions">
+                                {% if step == 1 %}<a class="btn btn-outline-secondary" href="{{ cancel_url }}">Cancel</a>{% endif %}
+                                <button class="btn btn-success" type="submit">{% if step == total_steps %}Create academic year{% else %}Continue{% endif %} <span aria-hidden="true">→</span></button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
+{% block page_scripts %}
+    <script>
+        const openingDateInput = document.getElementById("id_opening_date");
+        const closingDateInput = document.getElementById("id_closing_date");
+
+        if (openingDateInput && closingDateInput) {
+            const updateClosingDateMinimum = () => {
+                closingDateInput.min = openingDateInput.value || openingDateInput.min;
+            };
+
+            openingDateInput.addEventListener("input", updateClosingDateMinimum);
+            updateClosingDateMinimum();
+        }
+    </script>
+{% endblock %}

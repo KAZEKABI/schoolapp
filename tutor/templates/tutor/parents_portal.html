@@ -1,0 +1,59 @@
+{% extends "tutor/base.html" %}
+{% load static %}
+
+{% block title %}Parents portal | St Henry Secondary School Ganggu{% endblock %}
+
+{% block page_css %}
+    <link href="{% static 'tutor/css/parents.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+    <section class="parent-page" aria-labelledby="parents-portal-title">
+        <div class="container">
+            <header class="parent-dashboard-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
+                <div>
+                    <p class="eyebrow eyebrow-dark mb-2">Parents portal</p>
+                    <h1 id="parents-portal-title">Your children’s school records</h1>
+                    <p>Signed in as {{ guardian_names|join:', ' }}. Only children linked to your guardian record appear here.</p>
+                </div>
+                <form method="post" action="{% url 'parent_logout' %}">
+                    {% csrf_token %}
+                    <button class="btn btn-outline-success" type="submit">Sign out</button>
+                </form>
+            </header>
+
+            {% if child_cards %}
+                <div class="row row-cols-1 row-cols-lg-2 g-4">
+                    {% for card in child_cards %}
+                        <div class="col">
+                            <article class="card parent-child-card h-100 border-0 shadow-sm">
+                                <div class="card-body p-4">
+                                    <span class="badge rounded-pill text-bg-success mb-2">Student</span>
+                                    <h2 class="h4 card-title">{{ card.student.full_name }}</h2>
+                                    <p class="text-secondary mb-3">Class: {{ card.student.classroom|default:'Unassigned' }} · {{ card.student.get_level_display }}</p>
+                                    <h3 class="h6">Available term reports</h3>
+                                    {% if card.available_terms %}
+                                        <div class="d-flex flex-wrap gap-2">
+                                            {% for term in card.available_terms %}
+                                                <a class="btn btn-sm btn-outline-success" href="{% url 'student_term_report' student_id=card.student.pk term_id=term.pk %}">{{ term.name }}</a>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <p class="small text-secondary mb-0">No marks have been entered for this student yet.</p>
+                                    {% endif %}
+                                </div>
+                            </article>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card parent-panel border-0 shadow-sm"><div class="card-body p-4">
+                    <h2 class="h5">No children are linked to this account yet</h2>
+                    <p class="text-secondary mb-0">Contact the school office to connect your guardian record to your child’s student record.</p>
+                </div></div>
+            {% endif %}
+
+            {% if current_term %}<p class="small text-secondary mt-4">Current term: {{ current_term.name }}</p>{% endif %}
+        </div>
+    </section>
+{% endblock %}

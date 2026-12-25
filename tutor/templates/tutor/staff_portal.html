@@ -1,0 +1,115 @@
+{% extends "tutor/base.html" %}
+{% load static %}
+
+{% block title %}Staff portal | St Henry Secondary School Ganggu{% endblock %}
+
+{% block page_css %}
+    <link href="{% static 'tutor/css/staff.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+    <section class="staff-page" aria-labelledby="staff-portal-title">
+        <div class="container">
+            <header class="staff-dashboard-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
+                <div>
+                    <p class="eyebrow eyebrow-dark mb-2">Teacher workspace{% if current_term %} · {{ current_term.name }}{% endif %}</p>
+                    <h1 id="staff-portal-title">Good day, {{ teacher.first_name }}.</h1>
+                    <p>Manage marks for the subjects and classes assigned to you.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-outline-success" href="{% url 'staff_signup' %}">Staff sign up</a>
+                    <a class="btn btn-success" href="{% url 'student_report_wizard' %}">Add student report</a>
+                    <a class="btn btn-outline-success" href="{% url 'reports' %}">Student reports</a>
+                    <a class="btn btn-outline-success" href="{% url 'reports' %}?exam_type=mid_term">Mid-Term Reports</a>
+                    <a class="btn btn-outline-success" href="{% url 'reports' %}?exam_type=end_of_term">End-of-Term Reports</a>
+                    <form method="post" action="{% url 'staff_logout' %}">
+                        {% csrf_token %}
+                        <button class="btn btn-outline-success" type="submit">Sign out</button>
+                    </form>
+                </div>
+            </header>
+
+            {% if messages %}
+                <div class="mb-4" aria-live="polite">
+                    {% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }} mb-2" role="status">{{ message }}</div>{% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="row row-cols-1 row-cols-md-3 g-3 mb-5">
+                <div class="col"><article class="card staff-stat-card h-100 border-0 shadow-sm"><div class="card-body"><span>Assigned subjects</span><strong>{{ assigned_subject_count }}</strong></div></article></div>
+                <div class="col"><article class="card staff-stat-card h-100 border-0 shadow-sm"><div class="card-body"><span>Classes you lead</span><strong>{{ assigned_class_count }}</strong></div></article></div>
+                <div class="col"><article class="card staff-stat-card h-100 border-0 shadow-sm"><div class="card-body"><span>Available exams</span><strong>{{ exam_cards|length }}</strong></div></article></div>
+            </div>
+
+            <section class="mb-5" aria-labelledby="teacher-classes-title">
+                <div class="mb-3">
+                    <p class="eyebrow eyebrow-dark mb-1">Class leadership</p>
+                    <h2 id="teacher-classes-title" class="h3 mb-0">Classes you lead</h2>
+                </div>
+                {% if led_classrooms %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover align-middle mb-0">
+                            <thead>
+                                <tr><th scope="col">Class</th><th scope="col">Academic year</th><th scope="col">Students</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for classroom in led_classrooms %}
+                                    <tr>
+                                        <th scope="row">{{ classroom.name }} · {{ classroom.stream }}</th>
+                                        <td>{{ classroom.academic_year.name|default:'—' }}</td>
+                                        <td>
+                                            <details>
+                                                <summary>{{ classroom.student_count }} students</summary>
+                                                <ul class="mb-0 mt-2 ps-3">
+                                                    {% for student in classroom.class_students %}<li>{{ student.full_name }}</li>{% empty %}<li>No students are enrolled.</li>{% endfor %}
+                                                </ul>
+                                            </details>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-secondary mb-0">No classes are currently assigned to you as class teacher.</p>
+                {% endif %}
+            </section>
+
+            <div id="teacher-exams" class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+                <div>
+                    <p class="eyebrow eyebrow-dark mb-1">Mark entry</p>
+                    <h2 class="h3 mb-0">Your exams and subjects</h2>
+                </div>
+                {% if current_term %}<span class="badge rounded-pill text-bg-success">{{ current_term.name }}</span>{% endif %}
+            </div>
+
+            {% if exam_cards %}
+                <div class="row row-cols-1 row-cols-lg-2 g-3">
+                    {% for item in exam_cards %}
+                        <div class="col">
+                            <article class="card staff-exam-card h-100 border-0 shadow-sm">
+                                <div class="card-body p-4">
+                                    <div class="d-flex justify-content-between gap-3 mb-3">
+                                        <div>
+                                            <span class="badge rounded-pill text-bg-light border mb-2">{{ item.exam.classroom.name }}</span>
+                                            <h3 class="h5 card-title mb-1">{{ item.subject.name }} · {{ item.exam.get_exam_type_display }}</h3>
+                                            <p class="small text-secondary mb-0">{{ item.exam.term.name }} · {{ item.exam.term.academic_year.name }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a class="btn btn-sm btn-outline-success" href="{% url 'staff_marks' exam_id=item.exam.pk subject_id=item.subject.pk %}">{{ item.subject.name }} <span aria-hidden="true">→</span></a>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="staff-empty-state card border-0 shadow-sm"><div class="card-body p-4">
+                    <h3 class="h5">No exams are available yet</h3>
+                    <p class="text-secondary mb-0">When an exam is set up for one of your assigned subjects{% if current_term %} in {{ current_term.name }}{% endif %}, it will appear here.</p>
+                </div></div>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

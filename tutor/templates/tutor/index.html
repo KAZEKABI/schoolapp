@@ -1,0 +1,203 @@
+{% extends "tutor/base.html" %}
+{% load static %}
+
+{% block title %}St Henry Secondary School Ganggu | Learning for life{% endblock %}
+{% block content %}
+        <section class="hero" id="home" aria-labelledby="hero-title">
+            <div id="schoolActivitiesCarousel" class="carousel slide carousel-fade hero-carousel" data-bs-ride="carousel" data-bs-interval="6500" data-bs-pause="hover" aria-label="School activities">
+                <div class="carousel-inner">
+                    <div class="carousel-item active" data-hero-eyebrow="Debate and public speaking" data-hero-title-first="Make your voice" data-hero-title-second="heard." data-hero-copy="Through debate, students learn to shape ideas, speak with confidence and listen thoughtfully to others.">
+                        <img class="hero-image d-block w-100" src="{% static 'tutor/images/debate.jpg' %}" alt="Students taking part in a school library debate" fetchpriority="high">
+                        <div class="activity-caption">
+                            <span class="activity-title">Debate and public speaking</span>
+                            <a class="photo-credit" href="https://commons.wikimedia.org/wiki/File:Library_Debate_session.jpg" target="_blank" rel="noopener noreferrer">Photo: Joshua Olal Believer / CC BY-SA 4.0</a>
+                        </div>
+                    </div>
+                    <div class="carousel-item" data-hero-eyebrow="Teamwork on the field" data-hero-title-first="Strive. Play." data-hero-title-second="Achieve." data-hero-copy="School sports give students the chance to challenge themselves, support their teammates and celebrate shared success.">
+                        <img class="hero-image d-block w-100" src="{% static 'tutor/images/sports.jpg' %}" alt="Students celebrating their inter-house sports competition trophy" loading="lazy">
+                        <div class="activity-caption">
+                            <span class="activity-title">School sports</span>
+                            <a class="photo-credit" href="https://commons.wikimedia.org/wiki/File:Inter-Houses_Sports_in_Schools_03.jpg" target="_blank" rel="noopener noreferrer">Photo: Hakamal / CC0 1.0</a>
+                        </div>
+                    </div>
+                    <div class="carousel-item" data-hero-eyebrow="Hands-on science" data-hero-title-first="Ask questions." data-hero-title-second="Discover more." data-hero-copy="In the laboratory, students explore scientific ideas through guided experiments, observation and discovery.">
+                        <img class="hero-image d-block w-100" src="{% static 'tutor/images/laboratory.jpg' %}" alt="Middle-school students carrying out a laboratory experiment with a teacher" loading="lazy">
+                        <div class="activity-caption">
+                            <span class="activity-title">Laboratory activities</span>
+                            <a class="photo-credit" href="https://commons.wikimedia.org/wiki/File:US_Navy_sailors_assist_Chinese_middle_school_science_students_with_laboratory_experiments._This_is_the_first_visit_by_US_Navy_ships_to_China_in_40_years_-_DPLA_-_589410bbef944bb4fafee7643db3f696.jpg" target="_blank" rel="noopener noreferrer">Photo: U.S. Navy / Public domain</a>
+                        </div>
+                    </div>
+                    <div class="carousel-item" data-hero-eyebrow="Learning through projects" data-hero-title-first="Imagine it." data-hero-title-second="Build it." data-hero-copy="Collaborative projects help students turn ideas into something real while growing creativity and problem-solving skills.">
+                        <img class="hero-image d-block w-100" src="{% static 'tutor/images/projects.jpg' %}" alt="Students working together on a school computer project" loading="lazy">
+                        <div class="activity-caption">
+                            <span class="activity-title">School projects</span>
+                            <a class="photo-credit" href="https://commons.wikimedia.org/wiki/File:Students_at_Karima_Boys_High_School_try_out_the_Wikipedia_for_schools.jpg" target="_blank" rel="noopener noreferrer">Photo: Stephen Wanjau / CC BY-SA 3.0</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-shade" aria-hidden="true"></div>
+                <div class="carousel-indicators">
+                    <button type="button" data-bs-target="#schoolActivitiesCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Show debate activity"></button>
+                    <button type="button" data-bs-target="#schoolActivitiesCarousel" data-bs-slide-to="1" aria-label="Show sports activity"></button>
+                    <button type="button" data-bs-target="#schoolActivitiesCarousel" data-bs-slide-to="2" aria-label="Show laboratory activity"></button>
+                    <button type="button" data-bs-target="#schoolActivitiesCarousel" data-bs-slide-to="3" aria-label="Show school project activity"></button>
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#schoolActivitiesCarousel" data-bs-slide="prev" aria-label="Previous school activity">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#schoolActivitiesCarousel" data-bs-slide="next" aria-label="Next school activity">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                </button>
+            </div>
+            <div class="container hero-content">
+                <p class="eyebrow hero-eyebrow" id="hero-eyebrow">Debate and public speaking</p>
+                <h1 id="hero-title">Make your voice<br>heard.</h1>
+                <p class="hero-copy" id="hero-copy">Through debate, students learn to shape ideas, speak with confidence and listen thoughtfully to others.</p>
+                <div class="hero-actions">
+                    <a class="btn btn-accent" href="#about">Discover our school <span aria-hidden="true">→</span></a>
+                    <a class="hero-text-link" href="#learning">Explore learning <span aria-hidden="true">↓</span></a>
+                </div>
+            </div>
+            <a class="scroll-cue" href="#about" aria-label="Scroll to learn about our school"><span></span>Scroll to explore</a>
+        </section>
+
+        <section class="intro-section" id="about">
+            <div class="container">
+                <div class="row align-items-start gy-4">
+                    <div class="col-lg-6">
+                        <p class="eyebrow eyebrow-dark">Welcome to St Henry Secondary School Ganggu</p>
+                        <h2>Every day is a chance to discover what you can do.</h2>
+                    </div>
+                    <div class="col-lg-5 offset-lg-1 intro-copy">
+                        <p>We build strong foundations through thoughtful teaching, a welcoming community and room for every student to find their strengths.</p>
+                        <a class="underlined-link" href="#learning">What learning looks like here <span aria-hidden="true">↗</span></a>
+                    </div>
+                </div>
+
+                <div class="row row-cols-1 row-cols-md-3 g-3 mt-3" id="learning">
+                    <div class="col"><article class="card value-card h-100 border-0 shadow-sm"><div class="card-body">
+                        <span class="badge rounded-pill text-bg-success mb-3">01</span>
+                        <h3 class="h5 card-title">Strong foundations</h3>
+                        <p class="card-text text-secondary mb-0">Build confidence in the knowledge and skills that open doors.</p>
+                    </div></article></div>
+                    <div class="col"><article class="card value-card h-100 border-0 shadow-sm"><div class="card-body">
+                        <span class="badge rounded-pill text-bg-success mb-3">02</span>
+                        <h3 class="h5 card-title">People who care</h3>
+                        <p class="card-text text-secondary mb-0">Learn with teachers who notice each student and help them thrive.</p>
+                    </div></article></div>
+                    <div class="col"><article class="card value-card h-100 border-0 shadow-sm"><div class="card-body">
+                        <span class="badge rounded-pill text-bg-success mb-3">03</span>
+                        <h3 class="h5 card-title">Ready for what’s next</h3>
+                        <p class="card-text text-secondary mb-0">Grow curiosity, character and the courage to take the next step.</p>
+                    </div></article></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="intro-section" id="students-report">
+            <div class="container">
+                <p class="eyebrow eyebrow-dark">School records</p>
+                <h2>Students and classrooms</h2>
+                <p class="alert alert-success d-inline-flex align-items-center gap-3 mt-4 mb-0 py-2 px-3" role="status"><strong class="fs-4">{{ active_student_count }}</strong><span>active students currently enrolled</span></p>
+                <div class="row classroom-card-grid g-3">
+                    {% for classroom in classrooms %}
+                        <div class="col-md-6 col-lg-4">
+                            <article class="card classroom-card h-100 shadow-sm border-0">
+                                <div class="card-body d-flex flex-column">
+                                    <p class="classroom-card-label"><span class="badge rounded-pill text-bg-success">Class report</span></p>
+                                    <h3 class="card-title">{{ classroom.name }}</h3>
+                                    <p class="classroom-card-count"><strong>{{ classroom.student_count }}</strong> students</p>
+                                    <p class="classroom-card-teacher">{% if classroom.class_teacher %}Class teacher: {{ classroom.class_teacher.full_name }}{% else %}Class teacher to be assigned{% endif %}</p>
+                                    <a class="btn btn-outline-success mt-auto align-self-start" href="{% url 'parents_portal' %}">Parents portal <span aria-hidden="true">↗</span></a>
+                                </div>
+                            </article>
+                        </div>
+                    {% empty %}
+                        <div class="col-12"><p class="classroom-empty-state">No classrooms have been added yet.</p></div>
+                    {% endfor %}
+                </div>
+                <a class="btn btn-success all-reports-link" href="{% url 'parents_portal' %}">Parents: access student reports <span aria-hidden="true">↗</span></a>
+            </div>
+        </section>
+
+        <section class="intro-section" id="events">
+            <div class="container">
+                <p class="eyebrow eyebrow-dark">What’s happening</p>
+                <h2>School events</h2>
+                <div class="list-group list-group-flush my-4">
+                    {% for event in upcoming_events %}
+                        <div class="list-group-item d-flex flex-column flex-sm-row align-items-sm-center gap-2 px-0">
+                            <span class="badge rounded-pill text-bg-success align-self-start">{{ event.start_date|date:'D, j M Y' }}</span>
+                            <span>{{ event.title }}</span>
+                        </div>
+                    {% empty %}
+                        <div class="list-group-item px-0 text-secondary">No upcoming events have been announced yet.</div>
+                    {% endfor %}
+                </div>
+                <a class="btn btn-outline-success" href="{% url 'events' %}">View all events <span aria-hidden="true">↗</span></a>
+            </div>
+        </section>
+
+        <section class="intro-section" id="calendar">
+            <div class="container">
+                <p class="eyebrow eyebrow-dark">Plan ahead</p>
+                <h2>School calendar</h2>
+                <div class="row g-3 mt-2">
+                    {% for term in terms %}
+                        <div class="col-md-6 col-lg-4">
+                            <article class="card h-100 shadow-sm border-0"><div class="card-body">
+                                <span class="badge rounded-pill {% if term.status == 'Current' %}text-bg-success{% elif term.status == 'Upcoming' %}text-bg-info{% else %}text-bg-secondary{% endif %} mb-3">{{ term.status }} term</span>
+                                <h3 class="h5 card-title">{{ term.name }}</h3>
+                                <p class="card-text text-secondary mb-0">{{ term.opening_date|date:'j M Y' }} to {{ term.closing_date|date:'j M Y' }}</p>
+                            </div></article>
+                        </div>
+                    {% empty %}
+                        <div class="col-12"><p class="intro-copy">No term dates have been added yet.</p></div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <section class="intro-section" id="awards">
+            <div class="container">
+                <p class="eyebrow eyebrow-dark">Celebrating achievement</p>
+                <h2>School awards</h2>
+                <div class="card achievement-note border-0 shadow-sm mt-4"><div class="card-body d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                    <div><span class="badge rounded-pill text-bg-success mb-2">Student achievement</span><p class="card-text text-secondary mb-0">School awards and student achievements will be shared here.</p></div>
+                    <span class="achievement-note__mark" aria-hidden="true">✦</span>
+                </div></div>
+            </div>
+        </section>
+
+        <section class="contact-band" id="contact">
+            <div class="container d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4">
+                <div>
+                    <p class="eyebrow">Start a conversation</p>
+                    <h2>Come see what’s possible.</h2>
+                </div>
+                <div class="contact-details">
+                    <a class="btn btn-light" href="mailto:info@example.com">Contact the school <span aria-hidden="true">↗</span></a>
+                </div>
+            </div>
+        </section>
+{% endblock %}
+
+{% block page_scripts %}
+    <script>
+        const activitiesCarousel = document.getElementById("schoolActivitiesCarousel");
+        const heroEyebrow = document.getElementById("hero-eyebrow");
+        const heroTitle = document.getElementById("hero-title");
+        const heroCopy = document.getElementById("hero-copy");
+
+        activitiesCarousel.addEventListener("slid.bs.carousel", (event) => {
+            const slide = event.relatedTarget;
+
+            heroEyebrow.textContent = slide.dataset.heroEyebrow;
+            heroTitle.textContent = "";
+            heroTitle.appendChild(document.createTextNode(slide.dataset.heroTitleFirst));
+            heroTitle.appendChild(document.createElement("br"));
+            heroTitle.appendChild(document.createTextNode(slide.dataset.heroTitleSecond));
+            heroCopy.textContent = slide.dataset.heroCopy;
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "tutor/base.html" %}
+{% load static %}
+
+{% block title %}Staff sign in | St Henry Secondary School Ganggu{% endblock %}
+
+{% block page_css %}
+    <link href="{% static 'tutor/css/staff.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+    <section class="staff-page" aria-labelledby="staff-login-title">
+        <div class="container">
+            <div class="row justify-content-center align-items-center g-4">
+                <div class="col-lg-5">
+                    <div class="staff-welcome">
+                        <span class="staff-welcome__mark" aria-hidden="true">S</span>
+                        <p class="eyebrow mb-2">School staff workspace</p>
+                        <h1 id="staff-login-title">Welcome back.</h1>
+                        <p>Sign in to open your school workspace, manage marks or review academic records.</p>
+                    </div>
+                </div>
+                <div class="col-md-9 col-lg-5">
+                    <div class="card staff-panel border-0 shadow-sm">
+                        <div class="card-body p-4 p-md-5">
+                            <h2 class="h4 mb-1">Staff sign in</h2>
+                            <p class="text-secondary mb-4">{% if stage == 'identify' %}Enter your school email address or phone number to continue.{% elif stage == 'setup' %}First-time sign-in{% else %}Enter your username and password.{% endif %}</p>
+
+                            {% if messages %}
+                                <div class="mb-3" aria-live="polite">
+                                    {% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }} mb-2" role="status">{{ message }}</div>{% endfor %}
+                                </div>
+                            {% endif %}
+
+                            {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+
+                            <form method="post" novalidate>
+                                {% csrf_token %}
+                                {% if stage == 'identify' %}<input type="hidden" name="action" value="identify">{% endif %}
+                                {% for field in form %}
+                                    <div class="mb-3">
+                                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                        {% if field.field.widget.input_type == 'password' %}
+                                            <div class="input-group">
+                                                {{ field }}
+                                                <button class="btn btn-outline-secondary" type="button" data-password-toggle aria-label="Show password" aria-pressed="false">Show</button>
+                                            </div>
+                                        {% else %}
+                                            {{ field }}
+                                        {% endif %}
+                                        {% for field_error in field.errors %}<div class="invalid-feedback d-block">{{ field_error }}</div>{% endfor %}
+                                    </div>
+                                {% endfor %}
+                                {% if stage == 'identify' %}<button class="btn btn-success w-100" type="submit">Continue</button>
+                                {% elif stage == 'setup' %}<button class="btn btn-success w-100" type="submit">Set password and sign in</button>
+                                {% else %}<button class="btn btn-success w-100" type="submit">Sign in to staff portal</button>{% endif %}
+                            </form>
+                            {% if stage != 'identify' %}<p class="small mt-3 mb-0"><a href="{% url 'staff_login' %}?reset=1">Use a different email or phone</a></p>{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
+{% block page_scripts %}
+    <script>
+        document.querySelectorAll("[data-password-toggle]").forEach((button) => {
+            button.addEventListener("click", () => {
+                const passwordInput = button.previousElementSibling;
+                const isVisible = passwordInput.type === "text";
+
+                passwordInput.type = isVisible ? "password" : "text";
+                button.textContent = isVisible ? "Show" : "Hide";
+                button.setAttribute("aria-label", isVisible ? "Show password" : "Hide password");
+                button.setAttribute("aria-pressed", String(!isVisible));
+            });
+        });
+    </script>
+{% endblock %}

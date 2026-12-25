@@ -1,0 +1,102 @@
+{% extends "tutor/base.html" %}
+
+{% block title %}Termly Reports | St Henry Secondary School Ganggu{% endblock %}
+
+{% block content %}
+    <section class="records-section">
+        <div class="container">
+            <div class="page-heading d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div>
+                    <p class="eyebrow eyebrow-dark">Student records</p>
+                    <h1>Termly reports</h1>
+                    <p>Filter students by term, class, exam type, name, or admission number. Use one filter or combine multiple filters.</p>
+                </div>
+                <a class="btn btn-outline-success" href="{% url 'staff_portal' %}"><span aria-hidden="true">←</span> Back to dashboard</a>
+            </div>
+
+            <form method="get" class="card border-0 shadow-sm my-4"><div class="card-body row g-3 align-items-end">
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label" for="report-term">Academic term</label>
+                    <select class="form-select" id="report-term" name="term">
+                        {% for term in terms %}
+                            <option value="{{ term.pk }}"{% if selected_term.pk == term.pk %} selected{% endif %}>
+                                {{ term.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label" for="report-classroom">Class</label>
+                    <select class="form-select" id="report-classroom" name="classroom">
+                        {% for classroom in classrooms %}
+                            <option value="{{ classroom.pk }}"{% if selected_classroom.pk == classroom.pk %} selected{% endif %}>
+                                {{ classroom.name }} · {{ classroom.stream }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label" for="report-student-name">Student name</label>
+                    <input class="form-control" id="report-student-name" name="student_name" type="search" value="{{ student_name_filter }}">
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label" for="report-admission-number">Admission number</label>
+                    <input class="form-control" id="report-admission-number" name="admission_number" type="search" value="{{ admission_number_filter }}">
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                    <label class="form-label" for="report-exam-type">Exam type</label>
+                    <select class="form-select" id="report-exam-type" name="exam_type">
+                        <option value="">All exam types</option>
+                        {% for value, label in exam_types %}
+                            <option value="{{ value }}"{% if selected_exam_type == value %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-success" type="submit">Show reports</button>
+                </div>
+            </div></form>
+
+            {% if selected_term %}
+                <h2 class="h4 mb-3">
+                    {{ selected_term.name }} — {{ selected_term.academic_year.name }}
+                    {% if selected_classroom %} — {{ selected_classroom.name }}{% if selected_classroom.stream %} · {{ selected_classroom.stream }}{% endif %}{% endif %}
+                </h2>
+                <div class="card report-table-card shadow-sm"><div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col" class="text-nowrap">ADMISSION NUMBER</th>
+                                <th scope="col">STUDENT NAME</th>
+                                <th scope="col">POINTS</th>
+                                <th scope="col">GRADE</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for report in student_reports %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ report.student.admission_number }}</td>
+                                    <td>
+                                        <a class="fw-semibold text-decoration-none" href="{% url 'student_term_report' student_id=report.student.pk term_id=selected_term.pk %}{% if report_filter_query %}?{{ report_filter_query }}{% endif %}">{{ report.student.full_name }}</a>
+                                    </td>
+                                    <td>{% if report.points is not None %}<strong>{{ report.points }}</strong>{% else %}-{% endif %}</td>
+                                    <td>{% if report.grade is not None %}<strong>{{ report.grade }}</strong>{% else %}-{% endif %}</td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="5">No students match these filters.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div></div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-success" href="{% url 'student_report_wizard' %}"><span aria-hidden="true">＋</span> Add student marks / report</a>
+                    <a class="btn btn-outline-success" href="{% url 'staff_portal' %}"><span aria-hidden="true">←</span> Back to dashboard</a>
+                </div>
+            {% else %}
+                <p class="alert alert-info" role="status">No academic terms have been added yet.</p>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,99 @@
+.parent-page {
+    background: linear-gradient(180deg, #eff4ef 0, var(--paper) 30rem);
+    min-height: 72vh;
+    padding: clamp(2.5rem, 6vw, 4.5rem) 0;
+}
+
+.parent-welcome {
+    background: linear-gradient(145deg, var(--forest-deep), #27564f);
+    border-radius: 1.25rem;
+    box-shadow: var(--soft-shadow);
+    color: var(--white);
+    overflow: hidden;
+    padding: clamp(2rem, 5vw, 3.25rem);
+    position: relative;
+}
+
+.parent-welcome::after {
+    border: 1px solid rgb(255 255 255 / 14%);
+    border-radius: 50%;
+    content: "";
+    height: 17rem;
+    position: absolute;
+    right: -7rem;
+    top: -7rem;
+    width: 17rem;
+}
+
+.parent-welcome__mark {
+    align-items: center;
+    background: var(--citrus);
+    border-radius: 50%;
+    color: var(--forest-deep);
+    display: inline-flex;
+    font-family: 'Manrope', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    height: 2.75rem;
+    justify-content: center;
+    margin-bottom: 2rem;
+    position: relative;
+    width: 2.75rem;
+    z-index: 1;
+}
+
+.parent-welcome .eyebrow {
+    color: #ffd2ad;
+    position: relative;
+    z-index: 1;
+}
+
+.parent-welcome h1 {
+    font-size: clamp(2.2rem, 5vw, 3.35rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+    position: relative;
+    z-index: 1;
+}
+
+.parent-welcome > p:last-child {
+    color: rgb(255 255 255 / 78%);
+    line-height: 1.7;
+    margin-bottom: 0;
+    max-width: 27rem;
+    position: relative;
+    z-index: 1;
+}
+
+.parent-panel,
+.parent-child-card {
+    border: 1px solid #e4eae4 !important;
+    border-radius: 1rem;
+}
+
+.parent-dashboard-heading {
+    margin-bottom: 2rem;
+}
+
+.parent-dashboard-heading h1 {
+    color: var(--forest-deep);
+    font-size: clamp(2rem, 4vw, 3.1rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+}
+
+.parent-dashboard-heading > div > p:last-child {
+    color: var(--muted);
+    margin: 0;
+}
+
+.parent-child-card {
+    background: linear-gradient(135deg, #fff, #f7f9f5);
+    transition: box-shadow 160ms ease, transform 160ms ease;
+}
+
+.parent-child-card:hover {
+    box-shadow: var(--soft-shadow) !important;
+    transform: translateY(-2px);
+}
