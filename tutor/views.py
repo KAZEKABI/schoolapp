@@ -433,23 +433,42 @@ def staff_creation_required(view_func):
 
 def staff_roles_allowed_for_manager(request, *, is_headteacher, is_director=False):
     if request.user.is_superuser:
-        return [Staff.Role.HEADTEACHER, Staff.Role.DIRECTOR]
-    if is_director:
-        return [
+        roles = [Staff.Role.HEADTEACHER, Staff.Role.DIRECTOR]
+    elif is_director:
+        roles = [
             Staff.Role.CLASS_TEACHER,
             Staff.Role.TEACHER,
             Staff.Role.LABORATORY_ATTENDANT,
             Staff.Role.LIBRARIAN,
         ]
-    if not is_headteacher:
+    elif not is_headteacher:
         return None
-    manager = staff_profile_for_user(
-        request.user,
-        roles=(Staff.Role.HEADTEACHER, Staff.Role.DEPUTY_HEADTEACHER),
+    else:
+        manager = staff_profile_for_user(
+            request.user,
+            roles=(Staff.Role.HEADTEACHER, Staff.Role.DEPUTY_HEADTEACHER),
+        )
+        if manager and manager.role == Staff.Role.DEPUTY_HEADTEACHER:
+            roles = [Staff.Role.DIRECTOR_OF_STUDIES]
+        else:
+            roles = [
+                Staff.Role.DEPUTY_HEADTEACHER,
+                Staff.Role.DIRECTOR_OF_STUDIES,
+                Staff.Role.TEACHER,
+                Staff.Role.CLASS_TEACHER,
+            ]
+    single_assignment_roles = {
+        Staff.Role.HEADTEACHER,
+        Staff.Role.DEPUTY_HEADTEACHER,
+        Staff.Role.DIRECTOR_OF_STUDIES,
+        Staff.Role.DIRECTOR,
+    }
+    assigned_roles = set(
+        Staff.objects.filter(is_active=True, role__in=roles)
+        .filter(role__in=single_assignment_roles)
+        .values_list('role', flat=True)
     )
-    if manager and manager.role == Staff.Role.DEPUTY_HEADTEACHER:
-        return [Staff.Role.DIRECTOR_OF_STUDIES]
-    return [Staff.Role.DEPUTY_HEADTEACHER, Staff.Role.DIRECTOR_OF_STUDIES]
+    return [role for role in roles if role not in assigned_roles]
 
 
 @staff_creation_required

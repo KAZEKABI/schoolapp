@@ -46,6 +46,21 @@ class Staff(models.Model):
 
     class Meta:
         ordering = ['last_name', 'first_name']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['role'],
+                condition=models.Q(
+                    is_active=True,
+                    role__in=[
+                        'headteacher',
+                        'deputy_headteacher',
+                        'director_of_studies',
+                        'director',
+                    ],
+                ),
+                name='unique_active_leadership_staff_role',
+            ),
+        ]
 
     def full_name(self):
         return f'{self.first_name} {self.last_name}'
