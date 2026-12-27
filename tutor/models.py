@@ -53,10 +53,14 @@ class Staff(User):
 
 
 class AcademicYear(models.Model):
+    class Status(models.TextChoices):
+        CURRENT = 'current', 'Current'
+        UPCOMING = 'upcoming', 'Upcoming'
+
     name = models.CharField(max_length=20, unique=True)
     start_date = models.DateField()
     end_date = models.DateField()
-    is_current = models.BooleanField(default=False)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.UPCOMING)
 
     class Meta:
         ordering = ['-start_date']
@@ -69,6 +73,10 @@ class AcademicYear(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def is_current(self):
+        return self.status == self.Status.CURRENT
 
 
 class Term(models.Model):

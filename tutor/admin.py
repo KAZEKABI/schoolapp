@@ -59,8 +59,8 @@ class ClassroomAdmin(admin.ModelAdmin):
 
 @admin.register(AcademicYear)
 class AcademicYearAdmin(admin.ModelAdmin):
-    list_display = ('name', 'start_date', 'end_date', 'is_current')
-    list_filter = ('is_current',)
+    list_display = ('name', 'start_date', 'end_date', 'status')
+    list_filter = ('status',)
     search_fields = ('name',)
 
 
