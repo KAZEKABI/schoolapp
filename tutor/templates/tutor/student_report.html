@@ -24,6 +24,21 @@
                         <div class="col-md-3"><strong>Class:</strong> {{ student.classroom.name|default:'Unassigned' }}{% if student.classroom.stream %} · {{ student.classroom.stream }}{% endif %}</div>
                     </div>
 
+                    <div class="row g-3 mb-4" aria-label="Overall student results">
+                        <div class="col-sm-6">
+                            <div class="border rounded p-3 h-100">
+                                <span class="d-block text-secondary small">Aggregate points</span>
+                                <strong class="fs-4">{% if subject_reports %}{{ overall_points }}{% else %}-{% endif %}</strong>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="border rounded p-3 h-100">
+                                <span class="d-block text-secondary small">Overall grade</span>
+                                <strong class="fs-4">{{ overall_grade|default:'-' }}</strong>
+                            </div>
+                        </div>
+                    </div>
+
                     <h2 class="h4 mb-3">Subject performance</h2>
                     <div class="table-responsive">
                         <table class="table table-bordered table-hover align-middle mb-0">
@@ -51,16 +66,6 @@
                                     <tr><td colspan="6">No subject grades are available for this student and term.</td></tr>
                                 {% endfor %}
                             </tbody>
-                            {% if overall_points is not None %}
-                                <tfoot>
-                                    <tr>
-                                        <th scope="row" colspan="3">TOTAL POINTS (AGGREGATE)</th>
-                                        <td><strong>{{ overall_points }}</strong></td>
-                                        <th scope="row">GRADE</th>
-                                        <td><strong>{{ overall_grade|default:'-' }}</strong></td>
-                                    </tr>
-                                </tfoot>
-                            {% endif %}
                         </table>
                     </div>
 
