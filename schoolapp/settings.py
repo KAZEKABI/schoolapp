@@ -40,7 +40,7 @@ INSTALLED_APPS = [
     'tutor',
 ]
 
-AUTH_USER_MODEL = 'tutor.Staff'
+AUTH_USER_MODEL = 'tutor.User'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
