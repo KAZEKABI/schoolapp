@@ -94,6 +94,22 @@ def grade_for_aggregate_points(points: int | None) -> str | None:
     return None
 
 
+def aggregate_points_for_results(results) -> int:
+    subject_totals = {}
+    for result in results:
+        totals = subject_totals.setdefault(
+            result.subject_id,
+            [Decimal('0'), Decimal('0')],
+        )
+        totals[0] += result.marks_obtained
+        totals[1] += result.max_marks
+    return sum(
+        integer_grade_for_percentage(marks * Decimal('100') / maximum)
+        for marks, maximum in subject_totals.values()
+        if maximum
+    )
+
+
 def staff_profile_for_user(user, *, roles=None):
     if not user.is_authenticated:
         return None
@@ -318,6 +334,27 @@ def _render_leadership_dashboard(request, staff):
     current_academic_year = AcademicYear.objects.filter(is_current=True).first()
     if current_academic_year is None:
         current_academic_year = AcademicYear.objects.filter(start_date__lte=today, end_date__gte=today).first()
+    dashboard_student_reports = []
+    if current_term is not None:
+        result_query = ExamResult.objects.filter(
+            exam__term=current_term,
+        ).select_related('subject', 'exam').order_by('subject__name', 'paper_number')
+        students = Student.objects.filter(
+            is_active=True,
+        ).select_related(
+            'classroom',
+        ).prefetch_related(
+            Prefetch('exam_results', queryset=result_query, to_attr='term_results'),
+        ).order_by('classroom__name', 'last_name', 'first_name')
+        for student in students:
+            if not student.term_results:
+                continue
+            points = aggregate_points_for_results(student.term_results)
+            dashboard_student_reports.append({
+                'student': student,
+                'points': points,
+                'grade': grade_for_aggregate_points(points),
+            })
     return render(request, 'tutor/leadership_dashboard.html', {
         'staff': staff,
         'can_manage': can_manage,
@@ -335,6 +372,7 @@ def _render_leadership_dashboard(request, staff):
         'subject_count': Subject.objects.count(),
         'upcoming_exam_count': Exam.objects.filter(term__closing_date__gte=timezone.localdate()).count(),
         'upcoming_events': get_upcoming_events()[:5],
+        'dashboard_student_reports': dashboard_student_reports,
         'management_sections': [
             (key, value[0])
             for key, value in MANAGED_RECORDS.items()
@@ -1431,16 +1469,7 @@ class TermReportIndexView(SchoolStaffRequiredMixin, TemplateView):
             student_reports = []
             for student in students:
                 results = student.term_results
-                subject_totals = {}
-                for result in results:
-                    totals = subject_totals.setdefault(result.subject_id, [Decimal('0'), Decimal('0')])
-                    totals[0] += result.marks_obtained
-                    totals[1] += result.max_marks
-                aggregate_points = sum(
-                    integer_grade_for_percentage(marks * Decimal('100') / max_marks)
-                    for marks, max_marks in subject_totals.values()
-                    if max_marks
-                )
+                aggregate_points = aggregate_points_for_results(results)
                 mid_term_results = [result for result in results if result.exam.exam_type == Exam.ExamType.MID_TERM]
                 end_term_results = [result for result in results if result.exam.exam_type == Exam.ExamType.END_OF_TERM]
 
@@ -1466,8 +1495,8 @@ class TermReportIndexView(SchoolStaffRequiredMixin, TemplateView):
                     'end_term_percentage': end_term_percentage,
                     'total_percentage': total_percentage,
                     'average_percentage': total_percentage,
-                    'points': aggregate_points if subject_totals else None,
-                    'grade': grade_for_aggregate_points(aggregate_points) if subject_totals else None,
+                    'points': aggregate_points if results else None,
+                    'grade': grade_for_aggregate_points(aggregate_points) if results else None,
                 })
             context['student_reports'] = student_reports
         return context
