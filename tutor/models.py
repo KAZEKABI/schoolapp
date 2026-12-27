@@ -1,4 +1,5 @@
 from django.contrib.auth.models import AbstractUser
+from django.core.exceptions import ValidationError
 from django.db import models
 
 
@@ -51,15 +52,88 @@ class Staff(User):
         return self.full_name()
 
 
+class AcademicYear(models.Model):
+    name = models.CharField(max_length=20, unique=True)
+    start_date = models.DateField()
+    end_date = models.DateField()
+    is_current = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['-start_date']
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(end_date__gte=models.F('start_date')),
+                name='academic_year_end_after_start',
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class Term(models.Model):
+    name = models.CharField(max_length=50)
+    opening_date = models.DateField()
+    closing_date = models.DateField()
+    academic_year = models.ForeignKey(
+        AcademicYear,
+        related_name='terms',
+        on_delete=models.PROTECT,
+    )
+    is_current = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['opening_date']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['academic_year', 'name'],
+                name='unique_term_name_per_academic_year',
+            ),
+            models.CheckConstraint(
+                condition=models.Q(closing_date__gte=models.F('opening_date')),
+                name='term_closing_after_opening',
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
 class Classroom(models.Model):
     name = models.CharField(max_length=50)
     stream = models.CharField(max_length=30, blank=True)
+    academic_year = models.ForeignKey(
+        AcademicYear,
+        related_name='classrooms',
+        on_delete=models.PROTECT,
+    )
+    term = models.ForeignKey(
+        Term,
+        related_name='classrooms',
+        on_delete=models.PROTECT,
+    )
+    class_teacher = models.ForeignKey(
+        Staff,
+        related_name='classrooms_led',
+        on_delete=models.SET_NULL,
+        limit_choices_to={'role': Staff.Role.CLASS_TEACHER},
+        null=True,
+        blank=True,
+    )
 
     class Meta:
         ordering = ['name', 'stream']
         constraints = [
-            models.UniqueConstraint(fields=['name', 'stream'], name='unique_classroom_name_stream'),
+            models.UniqueConstraint(
+                fields=['name', 'stream', 'academic_year'],
+                name='unique_classroom_stream_per_academic_year',
+            ),
         ]
+
+    def clean(self):
+        super().clean()
+        if self.term_id and self.academic_year_id and self.term.academic_year_id != self.academic_year_id:
+            raise ValidationError({'term': 'The selected term must belong to the selected academic year.'})
 
     def __str__(self):
         return f'{self.name} · {self.stream}' if self.stream else self.name

@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import Classroom, Guardian, Staff, Student, Subject
+from .models import AcademicYear, Classroom, Guardian, Staff, Student, Subject, Term
 
 
 class ContactUserAdmin(UserAdmin):
@@ -52,8 +52,23 @@ class StudentAdmin(admin.ModelAdmin):
 
 @admin.register(Classroom)
 class ClassroomAdmin(admin.ModelAdmin):
-    list_display = ('name', 'stream')
-    search_fields = ('name', 'stream')
+    list_display = ('name', 'stream', 'academic_year', 'term', 'class_teacher')
+    list_filter = ('academic_year', 'term')
+    search_fields = ('name', 'stream', 'class_teacher__first_name', 'class_teacher__last_name')
+
+
+@admin.register(AcademicYear)
+class AcademicYearAdmin(admin.ModelAdmin):
+    list_display = ('name', 'start_date', 'end_date', 'is_current')
+    list_filter = ('is_current',)
+    search_fields = ('name',)
+
+
+@admin.register(Term)
+class TermAdmin(admin.ModelAdmin):
+    list_display = ('name', 'academic_year', 'opening_date', 'closing_date', 'is_current')
+    list_filter = ('academic_year', 'is_current')
+    search_fields = ('name', 'academic_year__name')
 
 
 @admin.register(Subject)
