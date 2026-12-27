@@ -127,10 +127,8 @@ class Classroom(models.Model):
     class_teacher = models.ForeignKey(
         Staff,
         related_name='classrooms_led',
-        on_delete=models.SET_NULL,
+        on_delete=models.PROTECT,
         limit_choices_to={'role': Staff.Role.CLASS_TEACHER},
-        null=True,
-        blank=True,
     )
 
     class Meta:
