@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -172,7 +174,12 @@ class Subject(models.Model):
 
 
 class Exam(models.Model):
+    class Type(models.TextChoices):
+        MID_TERM = 'mid_term', 'Mid-Term'
+        END_OF_TERM = 'end_of_term', 'End-of-Term'
+
     name = models.CharField(max_length=100)
+    exam_type = models.CharField(max_length=20, choices=Type.choices, default=Type.MID_TERM)
     academic_year = models.ForeignKey(
         AcademicYear,
         related_name='exams',
@@ -191,6 +198,12 @@ class Exam(models.Model):
 
     class Meta:
         ordering = ['academic_year__start_date', 'term__start_date', 'classroom__name', 'name']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['classroom', 'term', 'exam_type'],
+                name='unique_exam_type_per_class_term',
+            ),
+        ]
 
     def clean(self):
         super().clean()
@@ -203,7 +216,7 @@ class Exam(models.Model):
                 raise ValidationError({'classroom': 'The classroom must be assigned to the selected term.'})
 
     def __str__(self):
-        return f'{self.name} — {self.classroom}'
+        return f'{self.name} — {self.classroom} — {self.get_exam_type_display()}'
 
 
 class GradingReference(models.Model):
@@ -247,6 +260,121 @@ class GradingReference(models.Model):
         if self.scale == self.Scale.MARKS:
             return f'{label}: {self.credit} ({self.points} points)'
         return f'{label}: Grade {self.grade}'
+
+
+class ExamResult(models.Model):
+    exam = models.ForeignKey(Exam, related_name='results', on_delete=models.CASCADE)
+    student = models.ForeignKey('Student', related_name='exam_results', on_delete=models.CASCADE)
+    subject = models.ForeignKey(Subject, related_name='exam_results', on_delete=models.PROTECT)
+    marks = models.DecimalField(max_digits=5, decimal_places=2)
+
+    class Meta:
+        ordering = ['student__last_name', 'student__first_name', 'subject__name']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['exam', 'student', 'subject'],
+                name='unique_student_subject_exam_result',
+            ),
+            models.CheckConstraint(
+                condition=models.Q(marks__gte=0) & models.Q(marks__lte=100),
+                name='exam_result_marks_between_zero_and_100',
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.exam_id and self.student_id:
+            exam = Exam.objects.select_related('classroom').get(pk=self.exam_id)
+            if self.student.classroom_id != exam.classroom_id:
+                raise ValidationError({'student': 'The student must belong to the exam classroom.'})
+        if self.student_id and self.subject_id and not self.student.subjects.filter(pk=self.subject_id).exists():
+            raise ValidationError({'subject': 'The student must be enrolled in this subject.'})
+
+    def _paired_results(self):
+        if not self.pk or not self.exam_id or not self.student_id or not self.subject_id:
+            return [self] if self.marks is not None else []
+        if not hasattr(self, '_paired_results_cache'):
+            self._paired_results_cache = list(
+                ExamResult.objects.filter(
+                    student_id=self.student_id,
+                    subject_id=self.subject_id,
+                    exam__classroom_id=self.exam.classroom_id,
+                    exam__term_id=self.exam.term_id,
+                    exam__academic_year_id=self.exam.academic_year_id,
+                    exam__exam_type__in=[Exam.Type.MID_TERM, Exam.Type.END_OF_TERM],
+                ).select_related('exam')
+            )
+        return self._paired_results_cache
+
+    def _result_for_type(self, exam_type):
+        return next(
+            (result for result in self._paired_results() if result.exam.exam_type == exam_type),
+            None,
+        )
+
+    @property
+    def mid_term_marks(self):
+        result = self._result_for_type(Exam.Type.MID_TERM)
+        return result.marks if result else None
+
+    @property
+    def end_term_marks(self):
+        result = self._result_for_type(Exam.Type.END_OF_TERM)
+        return result.marks if result else None
+
+    @property
+    def average_marks(self):
+        values = (self.mid_term_marks, self.end_term_marks)
+        if any(mark is None for mark in values):
+            return None
+        return sum(values, Decimal('0')) / Decimal('2')
+
+    def _points_for_type(self, exam_type):
+        result = self._result_for_type(exam_type)
+        if result is None:
+            return None
+        reference = GradingReference.for_value(GradingReference.Scale.MARKS, result.marks)
+        return reference.points if reference else None
+
+    @property
+    def mid_term_points(self):
+        return self._points_for_type(Exam.Type.MID_TERM)
+
+    @property
+    def end_term_points(self):
+        return self._points_for_type(Exam.Type.END_OF_TERM)
+
+    @property
+    def average_points(self):
+        values = (self.mid_term_points, self.end_term_points)
+        if any(point is None for point in values):
+            return None
+        return sum((Decimal(point) for point in values), Decimal('0')) / Decimal('2')
+
+    @property
+    def credit(self):
+        reference = GradingReference.for_value(GradingReference.Scale.MARKS, self.marks)
+        return reference.credit if reference else None
+
+    @property
+    def points(self):
+        reference = GradingReference.for_value(GradingReference.Scale.MARKS, self.marks)
+        return reference.points if reference else None
+
+    @property
+    def average_credit(self):
+        average = self.average_marks
+        reference = GradingReference.for_value(GradingReference.Scale.MARKS, average) if average is not None else None
+        return reference.credit if reference else None
+
+    @property
+    def average_mark_points(self):
+        average = self.average_marks
+        reference = GradingReference.for_value(GradingReference.Scale.MARKS, average) if average is not None else None
+        return reference.points if reference else None
+
+    def __str__(self):
+        return f'{self.student} — {self.subject} — {self.marks}'
 
 
 class Student(models.Model):

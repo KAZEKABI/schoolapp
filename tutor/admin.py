@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import AcademicYear, Classroom, Exam, Guardian, Staff, Student, Subject, Term
+from .models import AcademicYear, Classroom, Exam, ExamResult, Guardian, Staff, Student, Subject, Term
 
 
 class ContactUserAdmin(UserAdmin):
@@ -73,9 +73,19 @@ class TermAdmin(admin.ModelAdmin):
 
 @admin.register(Exam)
 class ExamAdmin(admin.ModelAdmin):
-    list_display = ('name', 'academic_year', 'term', 'classroom')
-    list_filter = ('academic_year', 'term', 'classroom')
+    list_display = ('name', 'exam_type', 'academic_year', 'term', 'classroom')
+    list_filter = ('exam_type', 'academic_year', 'term', 'classroom')
     search_fields = ('name', 'classroom__name', 'classroom__stream')
+
+
+@admin.register(ExamResult)
+class ExamResultAdmin(admin.ModelAdmin):
+    list_display = (
+        'exam', 'student', 'subject', 'mid_term_marks', 'end_term_marks', 'average_marks',
+        'average_credit', 'average_mark_points', 'mid_term_points', 'end_term_points', 'average_points',
+    )
+    list_filter = ('exam__exam_type', 'exam__term', 'exam__classroom', 'subject')
+    search_fields = ('student__first_name', 'student__last_name', 'subject__name', 'exam__name')
 
 
 @admin.register(Subject)
