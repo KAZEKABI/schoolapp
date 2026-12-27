@@ -66,8 +66,8 @@ class AcademicYearAdmin(admin.ModelAdmin):
 
 @admin.register(Term)
 class TermAdmin(admin.ModelAdmin):
-    list_display = ('name', 'academic_year', 'start_date', 'end_date')
-    list_filter = ('academic_year',)
+    list_display = ('name', 'academic_year', 'start_date', 'end_date', 'status')
+    list_filter = ('academic_year', 'status')
     search_fields = ('name', 'academic_year__name')
 
 

@@ -80,9 +80,14 @@ class AcademicYear(models.Model):
 
 
 class Term(models.Model):
+    class Status(models.TextChoices):
+        CURRENT = 'current', 'Current'
+        UPCOMING = 'upcoming', 'Upcoming'
+
     name = models.CharField(max_length=50)
     start_date = models.DateField()
     end_date = models.DateField()
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.UPCOMING)
     academic_year = models.ForeignKey(
         AcademicYear,
         related_name='terms',
