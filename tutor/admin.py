@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import Guardian, GuardianStudent, Staff, Student
+from .models import Classroom, Guardian, Staff, Student, Subject
 
 
 class ContactUserAdmin(UserAdmin):
@@ -35,21 +35,28 @@ class StaffAdmin(ContactUserAdmin):
     )
 
 
-class GuardianStudentInline(admin.TabularInline):
-    model = GuardianStudent
-    extra = 1
-
-
 @admin.register(Guardian)
 class GuardianAdmin(ContactUserAdmin):
-    inlines = (GuardianStudentInline,)
-    list_display = ('username', 'first_name', 'last_name', 'email', 'phone_number', 'is_active')
-    list_filter = ('is_active',)
+    list_display = ('username', 'first_name', 'last_name', 'relationship', 'email', 'phone_number', 'is_active')
+    list_filter = ('relationship', 'is_active')
     search_fields = ('username', 'first_name', 'last_name', 'email', 'phone_number')
 
 
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
-    list_display = ('admission_number', 'first_name', 'last_name', 'gender', 'is_active')
-    list_filter = ('gender', 'is_active')
-    search_fields = ('admission_number', 'first_name', 'last_name')
+    list_display = ('first_name', 'last_name', 'gender', 'guardian', 'classroom', 'is_active')
+    list_filter = ('gender', 'classroom', 'is_active')
+    search_fields = ('first_name', 'last_name', 'guardian__username', 'guardian__email')
+    filter_horizontal = ('subjects',)
+
+
+@admin.register(Classroom)
+class ClassroomAdmin(admin.ModelAdmin):
+    list_display = ('name', 'stream')
+    search_fields = ('name', 'stream')
+
+
+@admin.register(Subject)
+class SubjectAdmin(admin.ModelAdmin):
+    list_display = ('name',)
+    search_fields = ('name',)
