@@ -54,8 +54,10 @@
                             {% if overall_points is not None %}
                                 <tfoot>
                                     <tr>
-                                        <th scope="row" colspan="5">TOTAL POINTS (AGGREGATE)</th>
+                                        <th scope="row" colspan="3">TOTAL POINTS (AGGREGATE)</th>
                                         <td><strong>{{ overall_points }}</strong></td>
+                                        <th scope="row">GRADE</th>
+                                        <td><strong>{{ overall_grade|default:'-' }}</strong></td>
                                     </tr>
                                 </tfoot>
                             {% endif %}

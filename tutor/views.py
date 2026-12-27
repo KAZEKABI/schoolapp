@@ -80,6 +80,20 @@ def integer_grade_for_percentage(percentage: Decimal) -> int:
     return 9
 
 
+def grade_for_aggregate_points(points: int | None) -> str | None:
+    if points is None:
+        return None
+    if 7 <= points <= 30:
+        return '1'
+    if 31 <= points <= 42:
+        return '2'
+    if 43 <= points <= 52:
+        return '3'
+    if points >= 53:
+        return 'FAILURE'
+    return None
+
+
 def staff_profile_for_user(user, *, roles=None):
     if not user.is_authenticated:
         return None
@@ -1453,7 +1467,7 @@ class TermReportIndexView(SchoolStaffRequiredMixin, TemplateView):
                     'total_percentage': total_percentage,
                     'average_percentage': total_percentage,
                     'points': aggregate_points if subject_totals else None,
-                    'grade': integer_grade_for_percentage(total_percentage) if total_percentage is not None else None,
+                    'grade': grade_for_aggregate_points(aggregate_points) if subject_totals else None,
                 })
             context['student_reports'] = student_reports
         return context
@@ -1537,6 +1551,7 @@ class StudentTermReportView(StudentReportAccessMixin, TemplateView):
             max_marks += subject_report['total_max_marks']
             subject_reports.append(subject_report)
         total_points = sum((subject_report['points'] for subject_report in subject_reports), 0)
+        overall_grade = grade_for_aggregate_points(total_points) if subject_reports else None
         overall_percentage = total_marks * Decimal('100') / max_marks if max_marks else None
         report_filter_query = self.request.GET.copy()
         report_filter_query.pop('term', None)
@@ -1561,6 +1576,7 @@ class StudentTermReportView(StudentReportAccessMixin, TemplateView):
             'overall_percentage': overall_percentage,
             'overall_points': total_points,
             'total_points': total_points,
+            'overall_grade': overall_grade,
             'report_back_url': reverse('parents_portal') if parent_access else reports_url,
             'report_back_label': 'My children' if parent_access else 'Back to termly reports',
         })
