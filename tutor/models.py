@@ -81,25 +81,24 @@ class AcademicYear(models.Model):
 
 class Term(models.Model):
     name = models.CharField(max_length=50)
-    opening_date = models.DateField()
-    closing_date = models.DateField()
+    start_date = models.DateField()
+    end_date = models.DateField()
     academic_year = models.ForeignKey(
         AcademicYear,
         related_name='terms',
         on_delete=models.PROTECT,
     )
-    is_current = models.BooleanField(default=False)
 
     class Meta:
-        ordering = ['opening_date']
+        ordering = ['start_date']
         constraints = [
             models.UniqueConstraint(
                 fields=['academic_year', 'name'],
                 name='unique_term_name_per_academic_year',
             ),
             models.CheckConstraint(
-                condition=models.Q(closing_date__gte=models.F('opening_date')),
-                name='term_closing_after_opening',
+                condition=models.Q(end_date__gte=models.F('start_date')),
+                name='term_end_after_start',
             ),
         ]
 
