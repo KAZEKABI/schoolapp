@@ -73,5 +73,6 @@ class TermAdmin(admin.ModelAdmin):
 
 @admin.register(Subject)
 class SubjectAdmin(admin.ModelAdmin):
-    list_display = ('name',)
-    search_fields = ('name',)
+    list_display = ('name', 'code', 'level')
+    list_filter = ('level',)
+    search_fields = ('name', 'code')

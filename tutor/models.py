@@ -152,13 +152,19 @@ class Classroom(models.Model):
 
 
 class Subject(models.Model):
+    class Level(models.TextChoices):
+        O_LEVEL = 'O', 'O-Level'
+        A_LEVEL = 'A', 'A-Level'
+
     name = models.CharField(max_length=100, unique=True)
+    code = models.CharField('subject code', max_length=20, unique=True)
+    level = models.CharField(max_length=1, choices=Level.choices)
 
     class Meta:
         ordering = ['name']
 
     def __str__(self):
-        return self.name
+        return f'{self.name} ({self.get_level_display()})' if self.level else self.name
 
 
 class Student(models.Model):
