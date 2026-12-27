@@ -171,6 +171,41 @@ class Subject(models.Model):
         return f'{self.name} ({self.get_level_display()})' if self.level else self.name
 
 
+class Exam(models.Model):
+    name = models.CharField(max_length=100)
+    academic_year = models.ForeignKey(
+        AcademicYear,
+        related_name='exams',
+        on_delete=models.PROTECT,
+    )
+    term = models.ForeignKey(
+        Term,
+        related_name='exams',
+        on_delete=models.PROTECT,
+    )
+    classroom = models.ForeignKey(
+        Classroom,
+        related_name='exams',
+        on_delete=models.PROTECT,
+    )
+
+    class Meta:
+        ordering = ['academic_year__start_date', 'term__start_date', 'classroom__name', 'name']
+
+    def clean(self):
+        super().clean()
+        if self.term_id and self.academic_year_id and self.term.academic_year_id != self.academic_year_id:
+            raise ValidationError({'term': 'The selected term must belong to the selected academic year.'})
+        if self.classroom_id:
+            if self.academic_year_id and self.classroom.academic_year_id != self.academic_year_id:
+                raise ValidationError({'classroom': 'The classroom must belong to the selected academic year.'})
+            if self.term_id and self.classroom.term_id != self.term_id:
+                raise ValidationError({'classroom': 'The classroom must be assigned to the selected term.'})
+
+    def __str__(self):
+        return f'{self.name} — {self.classroom}'
+
+
 class Student(models.Model):
     class Gender(models.TextChoices):
         FEMALE = 'female', 'Female'
