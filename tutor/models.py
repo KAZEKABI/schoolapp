@@ -157,6 +157,12 @@ class Subject(models.Model):
     name = models.CharField(max_length=100, unique=True)
     code = models.CharField('subject code', max_length=20, unique=True)
     level = models.CharField(max_length=1, choices=Level.choices)
+    teacher = models.ForeignKey(
+        Staff,
+        related_name='subjects',
+        on_delete=models.PROTECT,
+        limit_choices_to={'role__in': [Staff.Role.TEACHER, Staff.Role.CLASS_TEACHER]},
+    )
 
     class Meta:
         ordering = ['name']
