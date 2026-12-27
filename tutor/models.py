@@ -206,6 +206,49 @@ class Exam(models.Model):
         return f'{self.name} — {self.classroom}'
 
 
+class GradingReference(models.Model):
+    class Scale(models.TextChoices):
+        MARKS = 'marks', 'Subject marks'
+        AGGREGATE_POINTS = 'aggregate_points', 'Aggregate points'
+
+    scale = models.CharField(max_length=20, choices=Scale.choices)
+    minimum = models.PositiveSmallIntegerField()
+    maximum = models.PositiveSmallIntegerField()
+    credit = models.CharField(max_length=5, blank=True)
+    points = models.PositiveSmallIntegerField(null=True, blank=True)
+    grade = models.CharField(max_length=10, blank=True)
+
+    class Meta:
+        ordering = ['scale', 'minimum']
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(maximum__gte=models.F('minimum')),
+                name='grading_reference_max_after_min',
+            ),
+            models.UniqueConstraint(
+                fields=['scale', 'minimum', 'maximum'],
+                name='unique_grading_reference_range',
+            ),
+        ]
+
+    @classmethod
+    def for_value(cls, scale, value):
+        return cls.objects.filter(scale=scale, minimum__lte=value, maximum__gte=value).first()
+
+    def clean(self):
+        super().clean()
+        if self.scale == self.Scale.MARKS and (not self.credit or self.points is None or self.grade):
+            raise ValidationError('Subject-mark ranges require a credit and points only.')
+        if self.scale == self.Scale.AGGREGATE_POINTS and (not self.grade or self.credit or self.points is not None):
+            raise ValidationError('Aggregate-point ranges require a grade only.')
+
+    def __str__(self):
+        label = f'{self.minimum}–{self.maximum}'
+        if self.scale == self.Scale.MARKS:
+            return f'{label}: {self.credit} ({self.points} points)'
+        return f'{label}: Grade {self.grade}'
+
+
 class Student(models.Model):
     class Gender(models.TextChoices):
         FEMALE = 'female', 'Female'
