@@ -1476,7 +1476,7 @@ class StudentTermReportView(StudentReportAccessMixin, TemplateView):
             self.request.user,
             roles=(*TEACHING_STAFF_ROLES, Staff.Role.DIRECTOR),
         )
-        if staff is not None:
+        if staff is not None and staff.role in {Staff.Role.TEACHER, Staff.Role.CLASS_TEACHER}:
             result_queryset = result_queryset.filter(subject__teacher=staff)
         results = list(
             result_queryset.select_related('subject', 'exam__classroom').order_by('subject__name', 'paper_number')
