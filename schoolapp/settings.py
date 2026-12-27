@@ -40,6 +40,8 @@ INSTALLED_APPS = [
     'tutor',
 ]
 
+AUTH_USER_MODEL = 'tutor.Staff'
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
